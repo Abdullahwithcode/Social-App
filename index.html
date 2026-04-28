@@ -1,0 +1,2729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Nexus — Social Platform</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;1,300&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --surface2: #1a1a26;
+    --surface3: #222233;
+    --border: rgba(255,255,255,0.07);
+    --accent: #7c6af7;
+    --accent2: #f76aaa;
+    --accent3: #6af7c8;
+    --text: #f0f0f8;
+    --text2: #9090b0;
+    --text3: #5a5a7a;
+    --online: #4ade80;
+    --danger: #f76a6a;
+    --warn: #f7c46a;
+    --radius: 16px;
+    --radius-sm: 10px;
+    --shadow: 0 8px 32px rgba(0,0,0,0.4);
+    --glow: 0 0 20px rgba(124,106,247,0.3);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* ── NOISE OVERLAY ── */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9999;
+    opacity: 0.4;
+  }
+
+  /* ── AUTH SCREEN ── */
+  #auth-screen {
+    position: fixed;
+    inset: 0;
+    background: var(--bg);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+    flex-direction: column;
+    gap: 32px;
+  }
+
+  .auth-glow {
+    position: absolute;
+    width: 600px;
+    height: 600px;
+    background: radial-gradient(circle, rgba(124,106,247,0.12) 0%, transparent 70%);
+    pointer-events: none;
+  }
+
+  .auth-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 24px;
+    padding: 48px;
+    width: 420px;
+    max-width: 95vw;
+    position: relative;
+    box-shadow: var(--shadow);
+  }
+
+  .auth-logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 2rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+    margin-bottom: 8px;
+  }
+
+  .auth-tagline {
+    color: var(--text2);
+    font-size: 0.9rem;
+    margin-bottom: 32px;
+  }
+
+  .auth-tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 4px;
+    margin-bottom: 28px;
+  }
+
+  .auth-tab {
+    flex: 1;
+    padding: 10px;
+    border: none;
+    background: transparent;
+    color: var(--text2);
+    border-radius: 8px;
+    cursor: pointer;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    transition: all 0.2s;
+  }
+
+  .auth-tab.active {
+    background: var(--accent);
+    color: white;
+  }
+
+  .field {
+    margin-bottom: 16px;
+  }
+
+  .field label {
+    display: block;
+    font-size: 0.8rem;
+    color: var(--text2);
+    margin-bottom: 6px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+  }
+
+  .field input {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,247,0.15);
+  }
+
+  .btn-primary {
+    width: 100%;
+    background: linear-gradient(135deg, var(--accent), #9b6af7);
+    border: none;
+    border-radius: var(--radius-sm);
+    padding: 14px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    margin-top: 8px;
+    letter-spacing: 0.02em;
+  }
+
+  .btn-primary:hover {
+    transform: translateY(-1px);
+    box-shadow: 0 8px 24px rgba(124,106,247,0.4);
+  }
+
+  .btn-primary:active { transform: translateY(0); }
+
+  .demo-users {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-top: 20px;
+  }
+
+  .demo-chip {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    color: var(--text2);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .demo-chip:hover {
+    border-color: var(--accent);
+    color: var(--accent);
+  }
+
+  /* ── APP LAYOUT ── */
+  #app { display: none; height: 100vh; overflow: hidden; }
+  #app.visible { display: flex; }
+
+  /* ── SIDEBAR ── */
+  .sidebar {
+    width: 260px;
+    min-width: 260px;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    padding: 0;
+    overflow-y: auto;
+    z-index: 10;
+  }
+
+  .sidebar-header {
+    padding: 24px 20px 16px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .logo {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+
+  .current-user {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+  }
+
+  .avatar {
+    width: 38px;
+    height: 38px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
+    border: 2px solid var(--border);
+  }
+
+  .avatar-sm { width: 32px; height: 32px; }
+  .avatar-lg { width: 80px; height: 80px; }
+  .avatar-xl { width: 120px; height: 120px; border: 3px solid var(--accent); }
+
+  .avatar-wrap { position: relative; display: inline-block; }
+  .online-dot {
+    position: absolute;
+    bottom: 1px; right: 1px;
+    width: 10px; height: 10px;
+    background: var(--online);
+    border-radius: 50%;
+    border: 2px solid var(--surface);
+  }
+
+  .user-info .name {
+    font-weight: 600;
+    font-size: 0.9rem;
+    color: var(--text);
+  }
+
+  .user-info .handle {
+    font-size: 0.78rem;
+    color: var(--text3);
+  }
+
+  .nav { padding: 12px 0; flex: 1; }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 20px;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: 0;
+    transition: all 0.15s;
+    font-size: 0.9rem;
+    font-weight: 500;
+    position: relative;
+    border-left: 3px solid transparent;
+  }
+
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+
+  .nav-item.active {
+    background: rgba(124,106,247,0.1);
+    color: var(--accent);
+    border-left-color: var(--accent);
+  }
+
+  .nav-icon { font-size: 1.1rem; width: 20px; text-align: center; }
+
+  .badge {
+    background: var(--accent2);
+    color: white;
+    border-radius: 10px;
+    padding: 1px 7px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    margin-left: auto;
+  }
+
+  .sidebar-section {
+    padding: 8px 20px 4px;
+    font-size: 0.7rem;
+    font-weight: 700;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  .online-friends { padding: 8px 0; }
+
+  .friend-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    border-radius: 0;
+  }
+
+  .friend-item:hover { background: var(--surface2); }
+
+  .friend-name { font-size: 0.85rem; color: var(--text2); }
+
+  /* ── MAIN CONTENT ── */
+  .main {
+    flex: 1;
+    overflow-y: auto;
+    background: var(--bg);
+    display: flex;
+    flex-direction: column;
+  }
+
+  .topbar {
+    position: sticky;
+    top: 0;
+    background: rgba(10,10,15,0.85);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 14px 24px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    z-index: 5;
+  }
+
+  .topbar-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+  }
+
+  .search-bar {
+    flex: 1;
+    max-width: 340px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 8px 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .search-bar input {
+    flex: 1;
+    background: none;
+    border: none;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+  }
+
+  .search-bar input::placeholder { color: var(--text3); }
+
+  .icon-btn {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: all 0.2s;
+    position: relative;
+    color: var(--text2);
+    flex-shrink: 0;
+  }
+
+  .icon-btn:hover { background: var(--surface2); color: var(--text); }
+
+  .notif-badge {
+    position: absolute;
+    top: -3px; right: -3px;
+    background: var(--accent2);
+    border-radius: 50%;
+    width: 16px; height: 16px;
+    font-size: 0.6rem;
+    font-weight: 700;
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border: 2px solid var(--bg);
+  }
+
+  /* ── FEED ── */
+  .feed { padding: 20px 24px; max-width: 680px; margin: 0 auto; width: 100%; }
+
+  /* ── STORIES ── */
+  .stories {
+    display: flex;
+    gap: 12px;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    margin-bottom: 24px;
+    scrollbar-width: none;
+  }
+
+  .stories::-webkit-scrollbar { display: none; }
+
+  .story {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    min-width: 70px;
+  }
+
+  .story-ring {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    padding: 3px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    flex-shrink: 0;
+  }
+
+  .story-ring.seen { background: var(--surface3); }
+
+  .story-ring img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--bg);
+  }
+
+  .story-name {
+    font-size: 0.72rem;
+    color: var(--text2);
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    max-width: 70px;
+  }
+
+  .story-add {
+    width: 62px;
+    height: 62px;
+    border-radius: 50%;
+    background: var(--surface);
+    border: 2px dashed var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.4rem;
+    color: var(--text3);
+    cursor: pointer;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .story-add:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* ── CREATE POST ── */
+  .create-post {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+
+  .create-post-top {
+    display: flex;
+    gap: 12px;
+    align-items: flex-start;
+  }
+
+  .post-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 12px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    outline: none;
+    resize: none;
+    min-height: 50px;
+    transition: border-color 0.2s, min-height 0.2s;
+    line-height: 1.5;
+  }
+
+  .post-input:focus {
+    border-color: var(--accent);
+    min-height: 90px;
+  }
+
+  .post-input::placeholder { color: var(--text3); }
+
+  .create-post-actions {
+    display: flex;
+    align-items: center;
+    margin-top: 14px;
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+    gap: 6px;
+  }
+
+  .media-btn {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 8px;
+    border-radius: 8px;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+
+  .media-btn:hover { background: var(--surface2); color: var(--accent); }
+
+  .post-submit {
+    margin-left: auto;
+    background: var(--accent);
+    border: none;
+    border-radius: 20px;
+    padding: 9px 22px;
+    color: white;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    letter-spacing: 0.02em;
+  }
+
+  .post-submit:hover {
+    background: #9b6af7;
+    box-shadow: 0 4px 16px rgba(124,106,247,0.4);
+  }
+
+  .privacy-select {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 6px 12px;
+    color: var(--text2);
+    font-size: 0.8rem;
+    cursor: pointer;
+    outline: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  /* ── POST CARD ── */
+  .post-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 16px;
+    overflow: hidden;
+    animation: fadeUp 0.4s ease forwards;
+    opacity: 0;
+    transform: translateY(12px);
+  }
+
+  @keyframes fadeUp {
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .post-header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 16px 16px 12px;
+  }
+
+  .post-user-info { flex: 1; }
+  .post-user-name {
+    font-weight: 600;
+    font-size: 0.92rem;
+    color: var(--text);
+  }
+
+  .post-meta {
+    font-size: 0.78rem;
+    color: var(--text3);
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+
+  .post-privacy { font-size: 0.75rem; }
+
+  .post-more {
+    background: none;
+    border: none;
+    color: var(--text3);
+    cursor: pointer;
+    padding: 4px 8px;
+    border-radius: 6px;
+    font-size: 1.1rem;
+    transition: all 0.2s;
+  }
+
+  .post-more:hover { background: var(--surface2); color: var(--text); }
+
+  .post-body { padding: 0 16px 14px; }
+
+  .post-text {
+    font-size: 0.93rem;
+    line-height: 1.65;
+    color: var(--text);
+    margin-bottom: 12px;
+  }
+
+  .post-text .hashtag { color: var(--accent); cursor: pointer; }
+  .post-text .mention { color: var(--accent2); cursor: pointer; }
+
+  .post-image {
+    width: 100%;
+    border-radius: var(--radius-sm);
+    max-height: 480px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .post-footer {
+    border-top: 1px solid var(--border);
+    display: flex;
+    padding: 4px 8px;
+  }
+
+  .post-action {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px;
+    color: var(--text2);
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    font-size: 0.85rem;
+    transition: all 0.2s;
+    border: none;
+    background: none;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .post-action:hover { background: var(--surface2); color: var(--text); }
+  .post-action.liked { color: var(--accent2); }
+  .post-action.liked span:first-child { animation: heartPop 0.3s ease; }
+
+  @keyframes heartPop {
+    0% { transform: scale(1); }
+    50% { transform: scale(1.4); }
+    100% { transform: scale(1); }
+  }
+
+  /* ── COMMENTS ── */
+  .comments-section {
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+
+  .comments-section.open { display: block; }
+
+  .comment {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.25s ease;
+  }
+
+  .comment-content {
+    background: var(--surface2);
+    border-radius: 12px 12px 12px 4px;
+    padding: 10px 14px;
+    flex: 1;
+  }
+
+  .comment-author {
+    font-size: 0.82rem;
+    font-weight: 600;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+
+  .comment-text {
+    font-size: 0.85rem;
+    color: var(--text);
+    line-height: 1.5;
+  }
+
+  .comment-actions {
+    display: flex;
+    gap: 12px;
+    margin-top: 6px;
+  }
+
+  .comment-action {
+    font-size: 0.75rem;
+    color: var(--text3);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .comment-action:hover { color: var(--accent); }
+
+  .add-comment {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    margin-top: 8px;
+  }
+
+  .comment-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 9px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .comment-input:focus { border-color: var(--accent); }
+
+  .comment-send {
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    width: 36px;
+    height: 36px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: 0.9rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .comment-send:hover { background: #9b6af7; }
+
+  /* ── RIGHT PANEL ── */
+  .right-panel {
+    width: 300px;
+    min-width: 300px;
+    background: var(--surface);
+    border-left: 1px solid var(--border);
+    overflow-y: auto;
+    padding: 20px 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+
+  .panel-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    color: var(--text2);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    margin-bottom: 12px;
+  }
+
+  /* ── TRENDING ── */
+  .trend-item {
+    display: flex;
+    flex-direction: column;
+    padding: 10px 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+    margin-bottom: 4px;
+  }
+
+  .trend-item:hover { background: var(--surface2); }
+
+  .trend-tag {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .trend-count {
+    font-size: 0.75rem;
+    color: var(--text3);
+    margin-top: 2px;
+  }
+
+  /* ── FRIEND SUGGESTIONS ── */
+  .suggest-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .suggest-item:last-child { border-bottom: none; }
+
+  .suggest-info { flex: 1; }
+
+  .suggest-name {
+    font-size: 0.88rem;
+    font-weight: 500;
+    color: var(--text);
+  }
+
+  .suggest-mutual {
+    font-size: 0.75rem;
+    color: var(--text3);
+  }
+
+  .btn-follow {
+    background: transparent;
+    border: 1px solid var(--accent);
+    border-radius: 16px;
+    padding: 5px 14px;
+    color: var(--accent);
+    font-size: 0.8rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-follow:hover {
+    background: var(--accent);
+    color: white;
+  }
+
+  .btn-follow.following {
+    background: var(--surface2);
+    border-color: var(--border);
+    color: var(--text2);
+  }
+
+  /* ── NOTIFICATIONS PANEL ── */
+  .notif-panel {
+    position: fixed;
+    top: 64px;
+    right: 20px;
+    width: 360px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    box-shadow: var(--shadow);
+    z-index: 100;
+    display: none;
+    overflow: hidden;
+    animation: slideDown 0.2s ease;
+  }
+
+  @keyframes slideDown {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  .notif-panel.open { display: block; }
+
+  .notif-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .notif-header h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 700;
+  }
+
+  .mark-read {
+    font-size: 0.78rem;
+    color: var(--accent);
+    cursor: pointer;
+  }
+
+  .notif-item {
+    display: flex;
+    gap: 12px;
+    padding: 14px 20px;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .notif-item:hover { background: var(--surface2); }
+
+  .notif-item.unread::before {
+    content: '';
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .notif-icon {
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  .notif-icon.like { background: rgba(247,106,170,0.15); }
+  .notif-icon.comment { background: rgba(124,106,247,0.15); }
+  .notif-icon.friend { background: rgba(106,247,200,0.15); }
+  .notif-icon.share { background: rgba(247,196,106,0.15); }
+
+  .notif-text { flex: 1; }
+  .notif-text p { font-size: 0.85rem; color: var(--text); line-height: 1.4; }
+  .notif-text span { color: var(--text3); font-size: 0.75rem; }
+
+  /* ── PROFILE PAGE ── */
+  .profile-cover {
+    height: 220px;
+    background: linear-gradient(135deg, #1a1a3a, #2a1a3a, #1a2a3a);
+    position: relative;
+    overflow: hidden;
+  }
+
+  .profile-cover::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23ffffff' fill-opacity='0.02'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+  }
+
+  .profile-info {
+    padding: 0 24px 24px;
+    background: var(--bg);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .profile-avatar-wrap {
+    margin-top: -50px;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
+  .profile-name {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.5rem;
+    font-weight: 800;
+    margin-bottom: 4px;
+  }
+
+  .profile-handle { color: var(--text3); font-size: 0.9rem; margin-bottom: 10px; }
+
+  .profile-bio { font-size: 0.92rem; color: var(--text2); line-height: 1.6; margin-bottom: 16px; }
+
+  .profile-stats {
+    display: flex;
+    gap: 24px;
+    margin-bottom: 16px;
+  }
+
+  .profile-stat { text-align: center; cursor: pointer; }
+
+  .profile-stat .num {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    color: var(--text);
+    display: block;
+  }
+
+  .profile-stat .lbl {
+    font-size: 0.78rem;
+    color: var(--text3);
+  }
+
+  .profile-actions { display: flex; gap: 10px; }
+
+  .btn-outline {
+    background: transparent;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 20px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .btn-outline:hover { background: var(--surface); }
+
+  /* ── FRIEND REQUESTS ── */
+  .friend-req {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 16px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 12px;
+    animation: fadeUp 0.3s ease;
+  }
+
+  .friend-req-info { flex: 1; }
+  .friend-req-name { font-weight: 600; font-size: 0.9rem; }
+  .friend-req-mutual { font-size: 0.78rem; color: var(--text3); margin-top: 2px; }
+  .friend-req-actions { display: flex; gap: 8px; }
+
+  .btn-accept {
+    background: var(--accent);
+    border: none;
+    border-radius: 20px;
+    padding: 7px 16px;
+    color: white;
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-accept:hover { background: #9b6af7; }
+
+  .btn-decline {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 7px 16px;
+    color: var(--text2);
+    font-size: 0.82rem;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-family: 'DM Sans', sans-serif;
+  }
+
+  .btn-decline:hover { background: var(--surface3); }
+
+  /* ── CHAT ── */
+  .chat-list { padding: 12px; }
+
+  .chat-item {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    padding: 12px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: background 0.15s;
+    position: relative;
+  }
+
+  .chat-item:hover { background: var(--surface2); }
+  .chat-item.active { background: rgba(124,106,247,0.1); }
+
+  .chat-info { flex: 1; overflow: hidden; }
+
+  .chat-name {
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  .chat-preview {
+    font-size: 0.8rem;
+    color: var(--text3);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    margin-top: 2px;
+  }
+
+  .chat-meta {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 4px;
+  }
+
+  .chat-time { font-size: 0.72rem; color: var(--text3); }
+
+  .unread-count {
+    background: var(--accent);
+    color: white;
+    border-radius: 50%;
+    width: 18px;
+    height: 18px;
+    font-size: 0.65rem;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .chat-window {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    background: var(--bg);
+  }
+
+  .chat-header {
+    padding: 16px 20px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--surface);
+  }
+
+  .chat-status { font-size: 0.78rem; color: var(--online); }
+
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .msg {
+    max-width: 68%;
+    animation: fadeUp 0.2s ease;
+  }
+
+  .msg.mine { align-self: flex-end; }
+
+  .msg-bubble {
+    padding: 10px 14px;
+    border-radius: 18px;
+    font-size: 0.88rem;
+    line-height: 1.5;
+    word-break: break-word;
+  }
+
+  .msg.theirs .msg-bubble {
+    background: var(--surface);
+    color: var(--text);
+    border-bottom-left-radius: 6px;
+  }
+
+  .msg.mine .msg-bubble {
+    background: var(--accent);
+    color: white;
+    border-bottom-right-radius: 6px;
+  }
+
+  .msg-time {
+    font-size: 0.7rem;
+    color: var(--text3);
+    margin-top: 4px;
+    text-align: right;
+  }
+
+  .msg.theirs .msg-time { text-align: left; }
+
+  .chat-input-area {
+    padding: 16px 20px;
+    border-top: 1px solid var(--border);
+    display: flex;
+    gap: 10px;
+    align-items: center;
+    background: var(--surface);
+  }
+
+  .chat-input {
+    flex: 1;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 10px 16px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .chat-input:focus { border-color: var(--accent); }
+
+  .chat-send {
+    background: var(--accent);
+    border: none;
+    border-radius: 50%;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    color: white;
+    font-size: 1rem;
+    transition: all 0.2s;
+    flex-shrink: 0;
+  }
+
+  .chat-send:hover { background: #9b6af7; transform: scale(1.05); }
+
+  /* ── TYPING INDICATOR ── */
+  .typing-indicator {
+    display: flex;
+    gap: 4px;
+    align-items: center;
+    padding: 10px 14px;
+    background: var(--surface);
+    border-radius: 18px;
+    border-bottom-left-radius: 6px;
+    width: fit-content;
+  }
+
+  .typing-dot {
+    width: 6px;
+    height: 6px;
+    background: var(--text3);
+    border-radius: 50%;
+    animation: typingBounce 1.2s infinite;
+  }
+
+  .typing-dot:nth-child(2) { animation-delay: 0.2s; }
+  .typing-dot:nth-child(3) { animation-delay: 0.4s; }
+
+  @keyframes typingBounce {
+    0%, 80%, 100% { transform: translateY(0); }
+    40% { transform: translateY(-6px); }
+  }
+
+  /* ── TOASTS ── */
+  .toast-container {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+
+  .toast {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 14px 18px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 280px;
+    max-width: 360px;
+    box-shadow: var(--shadow);
+    animation: toastIn 0.3s ease, toastOut 0.3s ease 2.7s forwards;
+    border-left: 3px solid var(--accent);
+  }
+
+  @keyframes toastIn {
+    from { opacity: 0; transform: translateX(30px); }
+    to { opacity: 1; transform: translateX(0); }
+  }
+
+  @keyframes toastOut {
+    from { opacity: 1; }
+    to { opacity: 0; transform: translateX(30px); }
+  }
+
+  .toast-icon { font-size: 1.1rem; }
+  .toast-text { font-size: 0.88rem; color: var(--text); flex: 1; }
+
+  /* ── LIVE INDICATOR ── */
+  .live-dot {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    color: var(--online);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  .live-dot::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    background: var(--online);
+    border-radius: 50%;
+    animation: livePulse 1.5s infinite;
+  }
+
+  @keyframes livePulse {
+    0%, 100% { opacity: 1; transform: scale(1); }
+    50% { opacity: 0.5; transform: scale(1.3); }
+  }
+
+  /* ── PAGES ── */
+  .page { display: none; }
+  .page.active { display: block; }
+
+  /* ── MEDIA PREVIEW ── */
+  .media-preview {
+    margin-top: 12px;
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+    position: relative;
+    display: none;
+  }
+
+  .media-preview img {
+    width: 100%;
+    max-height: 200px;
+    object-fit: cover;
+    display: block;
+  }
+
+  .media-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    background: rgba(0,0,0,0.6);
+    border: none;
+    border-radius: 50%;
+    width: 28px;
+    height: 28px;
+    color: white;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 0.8rem;
+  }
+
+  /* ── SCROLLBAR ── */
+  ::-webkit-scrollbar { width: 5px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+
+  /* ── RESPONSIVE ── */
+  @media (max-width: 1200px) { .right-panel { display: none; } }
+  @media (max-width: 768px) {
+    .sidebar { width: 60px; min-width: 60px; }
+    .sidebar .logo, .current-user .user-info, .nav-item span:not(.nav-icon),
+    .badge, .sidebar-section, .friend-name, .online-friends { display: none; }
+    .nav-item { justify-content: center; padding: 12px; }
+    .feed { padding: 12px; }
+  }
+
+  .ws-status {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    color: var(--online);
+    padding: 6px 16px;
+    background: rgba(74,222,128,0.05);
+    border-bottom: 1px solid var(--border);
+  }
+
+  .reaction-bar {
+    display: flex;
+    gap: 6px;
+    padding: 0 16px 12px;
+    flex-wrap: wrap;
+  }
+
+  .reaction {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    transition: all 0.2s;
+  }
+
+  .reaction:hover { border-color: var(--accent); background: rgba(124,106,247,0.1); }
+  .reaction.active { border-color: var(--accent); background: rgba(124,106,247,0.15); color: var(--accent); }
+
+  .share-btn-area {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    padding: 12px 16px;
+    border-top: 1px solid var(--border);
+    display: none;
+  }
+
+  .share-btn-area.open { display: flex; }
+
+  .share-option {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 6px 14px;
+    font-size: 0.8rem;
+    cursor: pointer;
+    color: var(--text2);
+    transition: all 0.2s;
+  }
+
+  .share-option:hover { background: var(--surface3); color: var(--text); }
+
+  input[type="file"] { display: none; }
+</style>
+</head>
+<body>
+
+<!-- ── AUTH SCREEN ── -->
+<div id="auth-screen">
+  <div class="auth-glow"></div>
+  <div class="auth-card">
+    <div class="auth-logo">✦ Nexus</div>
+    <p class="auth-tagline">Your world. Connected.</p>
+
+    <div class="auth-tabs">
+      <button class="auth-tab active" onclick="switchAuthTab('login')">Sign In</button>
+      <button class="auth-tab" onclick="switchAuthTab('register')">Create Account</button>
+    </div>
+
+    <div id="login-form">
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="login-user" placeholder="e.g. alex_k" value="alex_k">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="login-pass" placeholder="••••••••" value="password">
+      </div>
+      <button class="btn-primary" onclick="login()">Sign In →</button>
+    </div>
+
+    <div id="register-form" style="display:none">
+      <div class="field">
+        <label>Full Name</label>
+        <input type="text" id="reg-name" placeholder="Your Name">
+      </div>
+      <div class="field">
+        <label>Username</label>
+        <input type="text" id="reg-user" placeholder="@handle">
+      </div>
+      <div class="field">
+        <label>Email</label>
+        <input type="email" id="reg-email" placeholder="you@email.com">
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input type="password" id="reg-pass" placeholder="Create password">
+      </div>
+      <button class="btn-primary" onclick="register()">Create Account →</button>
+    </div>
+
+    <div style="margin-top:20px; border-top:1px solid var(--border); padding-top:16px;">
+      <p style="font-size:0.8rem;color:var(--text3);margin-bottom:8px;">Quick demo — sign in as:</p>
+      <div class="demo-users">
+        <div class="demo-chip" onclick="quickLogin('alex_k','Alex Kim')">Alex K</div>
+        <div class="demo-chip" onclick="quickLogin('sara_m','Sara M')">Sara M</div>
+        <div class="demo-chip" onclick="quickLogin('jay_r','Jay R')">Jay R</div>
+        <div class="demo-chip" onclick="quickLogin('mia_t','Mia T')">Mia T</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ── MAIN APP ── -->
+<div id="app">
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar">
+    <div class="sidebar-header">
+      <div class="logo">✦ Nexus</div>
+    </div>
+
+    <div class="current-user" onclick="navigate('profile')">
+      <div class="avatar-wrap">
+        <img class="avatar" id="sidebar-avatar" src="" alt="">
+        <div class="online-dot"></div>
+      </div>
+      <div class="user-info">
+        <div class="name" id="sidebar-name">Alex Kim</div>
+        <div class="handle" id="sidebar-handle">@alex_k</div>
+      </div>
+    </div>
+
+    <div class="ws-status" id="ws-status">
+      <span>●</span> Live — Real-time updates active
+    </div>
+
+    <nav class="nav">
+      <div class="nav-item active" onclick="navigate('feed')" id="nav-feed">
+        <span class="nav-icon">🏠</span><span>Home Feed</span>
+      </div>
+      <div class="nav-item" onclick="navigate('explore')" id="nav-explore">
+        <span class="nav-icon">🔍</span><span>Explore</span>
+      </div>
+      <div class="nav-item" onclick="navigate('friends')" id="nav-friends">
+        <span class="nav-icon">👥</span><span>Friends</span>
+        <span class="badge" id="friend-badge">3</span>
+      </div>
+      <div class="nav-item" onclick="navigate('messages')" id="nav-messages">
+        <span class="nav-icon">💬</span><span>Messages</span>
+        <span class="badge" id="msg-badge">2</span>
+      </div>
+      <div class="nav-item" onclick="navigate('profile')" id="nav-profile">
+        <span class="nav-icon">👤</span><span>Profile</span>
+      </div>
+      <div class="nav-item" onclick="navigate('settings')" id="nav-settings">
+        <span class="nav-icon">⚙️</span><span>Settings</span>
+      </div>
+      <div class="nav-item" style="margin-top:auto;" onclick="logout()">
+        <span class="nav-icon">🚪</span><span>Sign Out</span>
+      </div>
+    </nav>
+
+    <div class="sidebar-section">Online Now</div>
+    <div class="online-friends" id="online-friends-list"></div>
+  </aside>
+
+  <!-- MAIN CONTENT -->
+  <main class="main">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+      <div class="topbar-title" id="topbar-title">Home Feed</div>
+      <div class="search-bar">
+        <span>🔍</span>
+        <input type="text" placeholder="Search Nexus..." oninput="handleSearch(this.value)">
+      </div>
+      <div class="icon-btn" onclick="toggleNotifPanel()" id="notif-btn">
+        🔔
+        <span class="notif-badge" id="notif-count">4</span>
+      </div>
+      <div class="icon-btn" onclick="navigate('messages')">💬</div>
+    </div>
+
+    <!-- PAGES -->
+
+    <!-- FEED PAGE -->
+    <div class="page active" id="page-feed">
+      <div class="feed">
+
+        <!-- Stories -->
+        <div class="stories" id="stories-container"></div>
+
+        <!-- Create Post -->
+        <div class="create-post">
+          <div class="create-post-top">
+            <img class="avatar" id="post-avatar" src="" alt="">
+            <textarea class="post-input" id="post-text" placeholder="What's on your mind?" rows="1"
+              oninput="autoResize(this)"></textarea>
+          </div>
+          <div class="media-preview" id="media-preview">
+            <img id="media-preview-img" src="" alt="">
+            <button class="media-remove" onclick="removeMedia()">✕</button>
+          </div>
+          <div class="create-post-actions">
+            <button class="media-btn" onclick="document.getElementById('img-upload').click()" title="Photo">🖼️</button>
+            <button class="media-btn" title="Video">🎥</button>
+            <button class="media-btn" title="Feeling">😊</button>
+            <button class="media-btn" title="Location">📍</button>
+            <select class="privacy-select" id="post-privacy">
+              <option value="public">🌍 Public</option>
+              <option value="friends">👥 Friends</option>
+              <option value="private">🔒 Only Me</option>
+            </select>
+            <button class="post-submit" onclick="createPost()">Post</button>
+            <input type="file" id="img-upload" accept="image/*" onchange="handleImageUpload(this)">
+          </div>
+        </div>
+
+        <!-- Posts Feed -->
+        <div id="posts-feed"></div>
+      </div>
+    </div>
+
+    <!-- EXPLORE PAGE -->
+    <div class="page" id="page-explore">
+      <div class="feed">
+        <h2 style="font-family:Syne,sans-serif;margin-bottom:20px;">Trending Now</h2>
+        <div id="explore-content"></div>
+      </div>
+    </div>
+
+    <!-- FRIENDS PAGE -->
+    <div class="page" id="page-friends">
+      <div class="feed">
+        <h2 style="font-family:Syne,sans-serif;margin-bottom:20px;">Friend Requests</h2>
+        <div id="friend-requests"></div>
+        <h2 style="font-family:Syne,sans-serif;margin:24px 0 20px;">People You May Know</h2>
+        <div id="suggestions-grid"></div>
+      </div>
+    </div>
+
+    <!-- MESSAGES PAGE -->
+    <div class="page" id="page-messages" style="display:none;">
+      <!-- messages handled separately -->
+    </div>
+
+    <!-- PROFILE PAGE -->
+    <div class="page" id="page-profile">
+      <div class="profile-cover" id="profile-cover"></div>
+      <div class="profile-info">
+        <div class="profile-avatar-wrap">
+          <img class="avatar-xl" id="profile-avatar" src="" alt="">
+          <div class="profile-actions">
+            <button class="btn-primary" style="width:auto;padding:9px 24px;" onclick="showToast('Profile editing coming soon!','✏️')">Edit Profile</button>
+            <button class="btn-outline" onclick="showToast('Share link copied!','🔗')">Share</button>
+          </div>
+        </div>
+        <div class="profile-name" id="profile-name"></div>
+        <div class="profile-handle" id="profile-handle-text"></div>
+        <div class="profile-bio" id="profile-bio">Digital creator · Coffee enthusiast · Building things on the internet ✨</div>
+        <div class="profile-stats">
+          <div class="profile-stat">
+            <span class="num" id="stat-posts">24</span>
+            <span class="lbl">Posts</span>
+          </div>
+          <div class="profile-stat">
+            <span class="num" id="stat-followers">1.2K</span>
+            <span class="lbl">Followers</span>
+          </div>
+          <div class="profile-stat">
+            <span class="num" id="stat-following">384</span>
+            <span class="lbl">Following</span>
+          </div>
+        </div>
+      </div>
+      <div class="feed" style="margin-top:0;">
+        <div id="profile-posts"></div>
+      </div>
+    </div>
+
+    <!-- SETTINGS PAGE -->
+    <div class="page" id="page-settings">
+      <div class="feed">
+        <h2 style="font-family:Syne,sans-serif;margin-bottom:24px;">Settings & Privacy</h2>
+        <div id="settings-content"></div>
+      </div>
+    </div>
+
+  </main>
+
+  <!-- MESSAGES PANEL (split view) -->
+  <div id="messages-overlay" style="display:none;position:fixed;inset:0;background:var(--bg);z-index:50;display:none;flex-direction:row;">
+    <div style="width:320px;min-width:320px;background:var(--surface);border-right:1px solid var(--border);display:flex;flex-direction:column;">
+      <div style="padding:20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;">
+        <span style="font-family:Syne,sans-serif;font-size:1.1rem;font-weight:700;">Messages</span>
+        <button onclick="closeMessages()" style="background:none;border:none;color:var(--text2);cursor:pointer;font-size:1.2rem;">✕</button>
+      </div>
+      <div style="padding:12px;">
+        <input type="text" placeholder="Search conversations..." style="width:100%;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:9px 16px;color:var(--text);font-family:DM Sans,sans-serif;font-size:0.85rem;outline:none;">
+      </div>
+      <div class="chat-list" id="chat-list" style="flex:1;overflow-y:auto;padding:0 8px;"></div>
+    </div>
+    <div class="chat-window" id="chat-window">
+      <div style="flex:1;display:flex;align-items:center;justify-content:center;color:var(--text3);">
+        <div style="text-align:center;">
+          <div style="font-size:3rem;margin-bottom:12px;">💬</div>
+          <p>Select a conversation</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT PANEL -->
+  <aside class="right-panel">
+    <div class="panel-section">
+      <h3>Trending</h3>
+      <div id="trending-list"></div>
+    </div>
+    <div class="panel-section">
+      <h3>Suggested Friends</h3>
+      <div id="suggest-list"></div>
+    </div>
+    <div class="panel-section">
+      <h3 style="display:flex;align-items:center;gap:6px;">
+        Live Activity <span class="live-dot">Live</span>
+      </h3>
+      <div id="live-feed" style="font-size:0.82rem;color:var(--text2);line-height:1.8;"></div>
+    </div>
+  </aside>
+
+</div>
+
+<!-- NOTIFICATION PANEL -->
+<div class="notif-panel" id="notif-panel">
+  <div class="notif-header">
+    <h3>Notifications</h3>
+    <span class="mark-read" onclick="markAllRead()">Mark all read</span>
+  </div>
+  <div id="notif-list"></div>
+</div>
+
+<!-- TOAST CONTAINER -->
+<div class="toast-container" id="toast-container"></div>
+
+<script>
+// ════════════════════════════════════════════
+//  DATA STORE
+// ════════════════════════════════════════════
+const AVATARS = {
+  alex_k: 'https://api.dicebear.com/7.x/avataaars/svg?seed=alex&backgroundColor=b6e3f4',
+  sara_m: 'https://api.dicebear.com/7.x/avataaars/svg?seed=sara&backgroundColor=ffd5dc',
+  jay_r:  'https://api.dicebear.com/7.x/avataaars/svg?seed=jay&backgroundColor=c0aede',
+  mia_t:  'https://api.dicebear.com/7.x/avataaars/svg?seed=mia&backgroundColor=d1f4cc',
+  leo_b:  'https://api.dicebear.com/7.x/avataaars/svg?seed=leo&backgroundColor=f4d4b6',
+  nina_w: 'https://api.dicebear.com/7.x/avataaars/svg?seed=nina&backgroundColor=fce4ec',
+};
+
+const USERS = {
+  alex_k: { name:'Alex Kim',   handle:'@alex_k', bio:'Digital creator · Coffee enthusiast ✨', followers:1200, following:384, posts:24 },
+  sara_m: { name:'Sara M',     handle:'@sara_m',  bio:'Designer · Cat mom · Matcha lover 🍵', followers:3400, following:210, posts:67 },
+  jay_r:  { name:'Jay R',      handle:'@jay_r',   bio:'Dev & gamer 🎮 Building cool stuff', followers:890, following:512, posts:18 },
+  mia_t:  { name:'Mia T',      handle:'@mia_t',   bio:'Photographer · Traveler 📸', followers:5600, following:321, posts:142 },
+  leo_b:  { name:'Leo B',      handle:'@leo_b',   bio:'Entrepreneur · Startup life 🚀', followers:2200, following:445, posts:55 },
+  nina_w: { name:'Nina W',     handle:'@nina_w',  bio:'Artist & illustrator 🎨', followers:4100, following:289, posts:98 },
+};
+
+let currentUser = null;
+let posts = [];
+let notifications = [];
+let chatMessages = {};
+let activeChatUser = null;
+let notifOpen = false;
+let ws = null;
+
+// ════════════════════════════════════════════
+//  AUTH
+// ════════════════════════════════════════════
+function switchAuthTab(tab) {
+  document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+  event.target.classList.add('active');
+  document.getElementById('login-form').style.display = tab === 'login' ? 'block' : 'none';
+  document.getElementById('register-form').style.display = tab === 'register' ? 'block' : 'none';
+}
+
+function quickLogin(handle, name) {
+  document.getElementById('login-user').value = handle;
+  document.getElementById('login-pass').value = 'password';
+  login();
+}
+
+function login() {
+  const u = document.getElementById('login-user').value.trim() || 'alex_k';
+  currentUser = u in USERS ? u : 'alex_k';
+  startApp();
+}
+
+function register() {
+  const name = document.getElementById('reg-name').value.trim() || 'New User';
+  const handle = document.getElementById('reg-user').value.trim() || 'new_user';
+  const key = handle.replace('@','').replace(/\s/g,'_').toLowerCase();
+  USERS[key] = { name, handle: '@'+key, bio:'New to Nexus!', followers:0, following:0, posts:0 };
+  AVATARS[key] = `https://api.dicebear.com/7.x/avataaars/svg?seed=${key}`;
+  currentUser = key;
+  startApp();
+}
+
+function logout() {
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('auth-screen').style.display = 'flex';
+  if (ws) ws.close();
+}
+
+// ════════════════════════════════════════════
+//  APP INIT
+// ════════════════════════════════════════════
+function startApp() {
+  document.getElementById('auth-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+
+  initUserUI();
+  initPosts();
+  initNotifications();
+  initChats();
+  initTrending();
+  initSuggestions();
+  initFriendRequests();
+  initStories();
+  initOnlineFriends();
+  initSettings();
+  initWebSocket();
+  renderPosts();
+  renderExplorePosts();
+  renderProfilePosts();
+
+  startLiveFeed();
+}
+
+function initUserUI() {
+  const u = USERS[currentUser];
+  const av = AVATARS[currentUser];
+  document.getElementById('sidebar-avatar').src = av;
+  document.getElementById('sidebar-name').textContent = u.name;
+  document.getElementById('sidebar-handle').textContent = u.handle;
+  document.getElementById('post-avatar').src = av;
+  document.getElementById('profile-avatar').src = av;
+  document.getElementById('profile-name').textContent = u.name;
+  document.getElementById('profile-handle-text').textContent = u.handle;
+  document.getElementById('profile-bio').textContent = u.bio;
+  document.getElementById('stat-posts').textContent = u.posts;
+  document.getElementById('stat-followers').textContent = formatNum(u.followers);
+  document.getElementById('stat-following').textContent = u.following;
+}
+
+// ════════════════════════════════════════════
+//  SIMULATED WEBSOCKET
+// ════════════════════════════════════════════
+function initWebSocket() {
+  // Simulate WebSocket with setInterval (real WS would use new WebSocket(url))
+  document.getElementById('ws-status').innerHTML = '<span>●</span> Live — Real-time updates active';
+  
+  // Simulate incoming real-time events
+  setInterval(() => {
+    simulateRealTimeEvent();
+  }, 8000 + Math.random() * 4000);
+
+  // Simulate typing in chat
+  if (activeChatUser) {
+    setInterval(showTypingIndicator, 12000);
+  }
+}
+
+function simulateRealTimeEvent() {
+  const events = [
+    () => {
+      // New post from another user
+      const users = Object.keys(USERS).filter(u => u !== currentUser);
+      const randomUser = users[Math.floor(Math.random() * users.length)];
+      const newTexts = [
+        "Just discovered an amazing coffee shop nearby ☕",
+        "Working on something exciting, can't wait to share! 🚀",
+        "Beautiful sunset today 🌅 #nature #vibes",
+        "Anyone else watching the new season? No spoilers! 📺",
+        "Grateful for all the amazing people in my life 💫",
+      ];
+      const text = newTexts[Math.floor(Math.random() * newTexts.length)];
+      const post = createPostObj(randomUser, text, null, 'public');
+      posts.unshift(post);
+      renderPosts();
+      showToast(`${USERS[randomUser].name} just posted!`, '✨');
+      addNotification({ type:'post', user: randomUser, text: `${USERS[randomUser].name} made a new post`, time:'just now', unread: true });
+    },
+    () => {
+      // Someone liked your post
+      const likers = Object.keys(USERS).filter(u => u !== currentUser);
+      const liker = likers[Math.floor(Math.random() * likers.length)];
+      showToast(`${USERS[liker].name} liked your post!`, '❤️');
+      addNotification({ type:'like', user: liker, text: `${USERS[liker].name} liked your post`, time:'just now', unread: true });
+    }
+  ];
+  const ev = events[Math.floor(Math.random() * events.length)];
+  ev();
+}
+
+// ════════════════════════════════════════════
+//  POSTS
+// ════════════════════════════════════════════
+const samplePosts = [
+  { user:'sara_m', text:'Just wrapped up a huge design project 🎨 So happy with how it turned out! Let me know what you think. <span class="hashtag">#design</span> <span class="hashtag">#ui</span>', image:'https://picsum.photos/seed/design1/600/400', privacy:'public', likes:142, liked:false, comments:[], shares:23 },
+  { user:'jay_r',  text:'Finally pushed v2.0 of my side project live! 6 months of nights and weekends. <span class="hashtag">#buildinpublic</span> <span class="hashtag">#devlife</span> 🚀', image:null, privacy:'public', likes:87, liked:false, comments:[], shares:12 },
+  { user:'mia_t',  text:'Golden hour hits different when you\'re not rushing. <span class="hashtag">#photography</span> <span class="hashtag">#golden</span> <span class="hashtag">#travel</span>', image:'https://picsum.photos/seed/sunset1/600/400', privacy:'public', likes:334, liked:true, comments:[], shares:56 },
+  { user:'leo_b',  text:'Reminder: done is better than perfect. Ship it. <span class="hashtag">#startups</span> <span class="hashtag">#motivation</span>', image:null, privacy:'public', likes:210, liked:false, comments:[], shares:88 },
+  { user:'nina_w', text:'New piece finished! This one took 3 weeks 😅 <span class="hashtag">#art</span> <span class="hashtag">#illustration</span> <span class="hashtag">#digitalart</span>', image:'https://picsum.photos/seed/art1/600/400', privacy:'friends', likes:512, liked:false, comments:[], shares:104 },
+];
+
+const sampleComments = [
+  { user:'sara_m', text:'This is amazing! Love the detail work 🔥' },
+  { user:'jay_r',  text:'Really inspiring, keep it up!' },
+  { user:'mia_t',  text:'Stunning work as always 😍' },
+];
+
+function initPosts() {
+  posts = samplePosts.map((p, i) => ({
+    ...p,
+    id: 'post_' + i,
+    timestamp: getRelativeTime(i * 45),
+    comments: i === 0 ? [
+      { id:'c1', user:'jay_r', text:'This looks incredible! 🔥', time:'2h ago', likes:4 },
+      { id:'c2', user:'leo_b', text:'Love this direction! Seriously inspiring.', time:'1h ago', likes:7 },
+    ] : [],
+    reactions: { '❤️': Math.floor(Math.random()*50+5), '😂': Math.floor(Math.random()*20), '😮': Math.floor(Math.random()*10), '👏': Math.floor(Math.random()*30) },
+  }));
+}
+
+function createPostObj(user, text, image, privacy) {
+  return {
+    id: 'post_' + Date.now(),
+    user, text, image: image || null, privacy,
+    likes: 0, liked: false,
+    comments: [],
+    shares: 0,
+    timestamp: 'just now',
+    reactions: { '❤️':0, '😂':0, '😮':0, '👏':0 },
+  };
+}
+
+function createPost() {
+  const text = document.getElementById('post-text').value.trim();
+  if (!text && !selectedImage) return showToast('Write something first!','✏️');
+
+  const privacy = document.getElementById('post-privacy').value;
+  const post = createPostObj(currentUser, text, selectedImage, privacy);
+  posts.unshift(post);
+  document.getElementById('post-text').value = '';
+  document.getElementById('post-text').style.minHeight = '50px';
+  removeMedia();
+  renderPosts();
+  showToast('Post published!','✅');
+  USERS[currentUser].posts++;
+  document.getElementById('stat-posts').textContent = USERS[currentUser].posts;
+}
+
+function renderPosts(container = 'posts-feed', filter = null) {
+  const el = document.getElementById(container);
+  const toRender = filter ? posts.filter(filter) : posts;
+  el.innerHTML = '';
+  toRender.forEach((p, i) => {
+    el.innerHTML += buildPostHTML(p, i);
+  });
+}
+
+function buildPostHTML(p, delay = 0) {
+  const u = USERS[p.user] || { name: p.user, handle: '@' + p.user };
+  const av = AVATARS[p.user] || `https://api.dicebear.com/7.x/avataaars/svg?seed=${p.user}`;
+  const privacyIcon = { public:'🌍', friends:'👥', private:'🔒' }[p.privacy] || '🌍';
+
+  const reactions = Object.entries(p.reactions)
+    .map(([emoji, count]) => `<div class="reaction ${p.myReaction===emoji?'active':''}" onclick="react('${p.id}','${emoji}')">${emoji} <span>${count}</span></div>`)
+    .join('');
+
+  const comments = p.comments.map(c => {
+    const cu = USERS[c.user] || { name:c.user };
+    const cav = AVATARS[c.user] || `https://api.dicebear.com/7.x/avataaars/svg?seed=${c.user}`;
+    return `<div class="comment">
+      <img class="avatar avatar-sm" src="${cav}" alt="">
+      <div class="comment-content">
+        <div class="comment-author">${cu.name}</div>
+        <div class="comment-text">${c.text}</div>
+        <div class="comment-actions">
+          <span class="comment-action">Like</span>
+          <span class="comment-action">Reply</span>
+          <span class="comment-action" style="color:var(--text3)">${c.time}</span>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+
+  return `<div class="post-card" id="${p.id}" style="animation-delay:${delay*0.05}s">
+    <div class="post-header">
+      <img class="avatar" src="${av}" alt="">
+      <div class="post-user-info">
+        <div class="post-user-name">${u.name}</div>
+        <div class="post-meta">
+          <span>${p.timestamp}</span>
+          <span class="post-privacy">${privacyIcon}</span>
+        </div>
+      </div>
+      <button class="post-more" onclick="postMenu('${p.id}')">⋯</button>
+    </div>
+    <div class="post-body">
+      <p class="post-text">${p.text}</p>
+      ${p.image ? `<img class="post-image" src="${p.image}" alt="Post image" loading="lazy">` : ''}
+    </div>
+    <div class="reaction-bar">${reactions}</div>
+    <div class="post-footer">
+      <button class="post-action ${p.liked?'liked':''}" onclick="likePost('${p.id}')">
+        <span>${p.liked?'❤️':'🤍'}</span><span>${p.likes} Like${p.likes!==1?'s':''}</span>
+      </button>
+      <button class="post-action" onclick="toggleComments('${p.id}')">
+        💬 <span>${p.comments.length} Comment${p.comments.length!==1?'s':''}</span>
+      </button>
+      <button class="post-action" onclick="toggleShare('${p.id}')">
+        🔁 <span>Share</span>
+      </button>
+    </div>
+    <div class="share-btn-area" id="share-${p.id}">
+      <div class="share-option" onclick="sharePost('${p.id}','feed')">📰 Feed</div>
+      <div class="share-option" onclick="sharePost('${p.id}','message')">💬 Message</div>
+      <div class="share-option" onclick="sharePost('${p.id}','copy')">🔗 Copy Link</div>
+    </div>
+    <div class="comments-section" id="comments-${p.id}">
+      ${comments}
+      <div class="add-comment">
+        <img class="avatar avatar-sm" src="${AVATARS[currentUser]}" alt="">
+        <input class="comment-input" placeholder="Write a comment..." 
+          onkeypress="if(event.key==='Enter') addComment('${p.id}', this)">
+        <button class="comment-send" onclick="addCommentFromBtn('${p.id}', this)">➤</button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function likePost(postId) {
+  const p = posts.find(x => x.id === postId);
+  if (!p) return;
+  p.liked = !p.liked;
+  p.likes += p.liked ? 1 : -1;
+  const card = document.getElementById(postId);
+  if (!card) return;
+  const btn = card.querySelector('.post-action');
+  btn.className = `post-action ${p.liked?'liked':''}`;
+  btn.innerHTML = `<span>${p.liked?'❤️':'🤍'}</span><span>${p.likes} Like${p.likes!==1?'s':''}</span>`;
+  if (p.liked) {
+    addNotification({ type:'like', user: currentUser, text:`You liked ${USERS[p.user]?.name}'s post`, time:'just now', unread:false });
+  }
+}
+
+function react(postId, emoji) {
+  const p = posts.find(x => x.id === postId);
+  if (!p) return;
+  if (p.myReaction === emoji) {
+    p.reactions[emoji]--;
+    p.myReaction = null;
+  } else {
+    if (p.myReaction) p.reactions[p.myReaction]--;
+    p.reactions[emoji] = (p.reactions[emoji] || 0) + 1;
+    p.myReaction = emoji;
+  }
+  // Re-render reaction bar only
+  const card = document.getElementById(postId);
+  if (!card) return;
+  const bar = card.querySelector('.reaction-bar');
+  bar.innerHTML = Object.entries(p.reactions)
+    .map(([em, count]) => `<div class="reaction ${p.myReaction===em?'active':''}" onclick="react('${p.id}','${em}')">${em} <span>${count}</span></div>`)
+    .join('');
+}
+
+function toggleComments(postId) {
+  const el = document.getElementById('comments-' + postId);
+  el.classList.toggle('open');
+}
+
+function toggleShare(postId) {
+  const el = document.getElementById('share-' + postId);
+  el.classList.toggle('open');
+}
+
+function sharePost(postId, method) {
+  const msgs = { feed:'Shared to your feed!', message:'Open Messages to send', copy:'Link copied to clipboard!' };
+  showToast(msgs[method] || 'Shared!', '🔁');
+  const p = posts.find(x => x.id === postId);
+  if (p) p.shares++;
+  document.getElementById('share-' + postId).classList.remove('open');
+}
+
+function addComment(postId, input) {
+  const text = input.value.trim();
+  if (!text) return;
+  const p = posts.find(x => x.id === postId);
+  if (!p) return;
+  const comment = { id: 'c' + Date.now(), user: currentUser, text, time: 'just now', likes: 0 };
+  p.comments.push(comment);
+  input.value = '';
+  // Append comment to DOM
+  const cu = USERS[currentUser];
+  const cav = AVATARS[currentUser];
+  const section = document.getElementById('comments-' + postId);
+  const addArea = section.querySelector('.add-comment');
+  const div = document.createElement('div');
+  div.className = 'comment';
+  div.innerHTML = `<img class="avatar avatar-sm" src="${cav}" alt="">
+    <div class="comment-content">
+      <div class="comment-author">${cu.name}</div>
+      <div class="comment-text">${text}</div>
+      <div class="comment-actions">
+        <span class="comment-action">Like</span>
+        <span class="comment-action">Reply</span>
+        <span class="comment-action" style="color:var(--text3)">just now</span>
+      </div>
+    </div>`;
+  section.insertBefore(div, addArea);
+  // Update count
+  const card = document.getElementById(postId);
+  const countBtn = card.querySelectorAll('.post-action')[1];
+  countBtn.innerHTML = `💬 <span>${p.comments.length} Comment${p.comments.length!==1?'s':''}</span>`;
+}
+
+function addCommentFromBtn(postId, btn) {
+  const input = btn.previousElementSibling;
+  addComment(postId, input);
+}
+
+function postMenu(postId) {
+  showToast('Post options: Edit, Delete, Hide, Report', '⋯');
+}
+
+// ════════════════════════════════════════════
+//  IMAGE UPLOAD
+// ════════════════════════════════════════════
+let selectedImage = null;
+
+function handleImageUpload(input) {
+  const file = input.files[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    selectedImage = e.target.result;
+    document.getElementById('media-preview-img').src = selectedImage;
+    document.getElementById('media-preview').style.display = 'block';
+  };
+  reader.readAsDataURL(file);
+}
+
+function removeMedia() {
+  selectedImage = null;
+  document.getElementById('media-preview').style.display = 'none';
+  document.getElementById('media-preview-img').src = '';
+  document.getElementById('img-upload').value = '';
+}
+
+// ════════════════════════════════════════════
+//  NOTIFICATIONS
+// ════════════════════════════════════════════
+function initNotifications() {
+  notifications = [
+    { type:'like',    user:'sara_m', text:'Sara M liked your post about design', time:'2m ago',  unread:true },
+    { type:'comment', user:'jay_r',  text:'Jay R commented on your photo',        time:'15m ago', unread:true },
+    { type:'friend',  user:'mia_t',  text:'Mia T accepted your friend request',   time:'1h ago',  unread:true },
+    { type:'share',   user:'leo_b',  text:'Leo B shared your post to 50 people',  time:'3h ago',  unread:true },
+    { type:'like',    user:'nina_w', text:'Nina W and 12 others liked your post', time:'5h ago',  unread:false },
+  ];
+  renderNotifications();
+}
+
+function addNotification(notif) {
+  notifications.unshift(notif);
+  renderNotifications();
+  updateNotifBadge();
+}
+
+function renderNotifications() {
+  const list = document.getElementById('notif-list');
+  const icons = { like:'❤️', comment:'💬', friend:'🤝', share:'🔁', post:'✨' };
+  const iconClass = { like:'like', comment:'comment', friend:'friend', share:'share', post:'comment' };
+  list.innerHTML = notifications.slice(0,8).map(n => {
+    const av = AVATARS[n.user] || `https://api.dicebear.com/7.x/avataaars/svg?seed=${n.user}`;
+    return `<div class="notif-item ${n.unread?'unread':''}">
+      <div class="notif-icon ${iconClass[n.type]||'like'}">${icons[n.type]||'📢'}</div>
+      <div class="notif-text"><p>${n.text}</p><span>${n.time}</span></div>
+    </div>`;
+  }).join('');
+  updateNotifBadge();
+}
+
+function updateNotifBadge() {
+  const count = notifications.filter(n => n.unread).length;
+  const badge = document.getElementById('notif-count');
+  badge.textContent = count;
+  badge.style.display = count > 0 ? 'flex' : 'none';
+}
+
+function toggleNotifPanel() {
+  notifOpen = !notifOpen;
+  document.getElementById('notif-panel').classList.toggle('open', notifOpen);
+}
+
+function markAllRead() {
+  notifications.forEach(n => n.unread = false);
+  renderNotifications();
+  showToast('All notifications marked as read','✅');
+}
+
+document.addEventListener('click', (e) => {
+  if (!document.getElementById('notif-panel').contains(e.target) &&
+      !document.getElementById('notif-btn').contains(e.target)) {
+    notifOpen = false;
+    document.getElementById('notif-panel').classList.remove('open');
+  }
+});
+
+// ════════════════════════════════════════════
+//  STORIES
+// ════════════════════════════════════════════
+function initStories() {
+  const container = document.getElementById('stories-container');
+  const storyUsers = Object.keys(USERS).filter(u => u !== currentUser);
+  let html = `<div class="story">
+    <div class="story-add" onclick="showToast('Add your story!','📸')">+</div>
+    <div class="story-name">Your Story</div>
+  </div>`;
+  storyUsers.forEach((u, i) => {
+    html += `<div class="story" onclick="viewStory('${u}')">
+      <div class="story-ring ${i > 1 ? 'seen' : ''}">
+        <img src="${AVATARS[u]}" alt="">
+      </div>
+      <div class="story-name">${USERS[u].name.split(' ')[0]}</div>
+    </div>`;
+  });
+  container.innerHTML = html;
+}
+
+function viewStory(user) {
+  showToast(`Viewing ${USERS[user].name}'s story`, '📖');
+}
+
+// ════════════════════════════════════════════
+//  ONLINE FRIENDS
+// ════════════════════════════════════════════
+function initOnlineFriends() {
+  const onlineUsers = ['sara_m', 'jay_r', 'mia_t'];
+  const list = document.getElementById('online-friends-list');
+  list.innerHTML = onlineUsers.map(u => `
+    <div class="friend-item" onclick="openChat('${u}')">
+      <div class="avatar-wrap">
+        <img class="avatar avatar-sm" src="${AVATARS[u]}" alt="">
+        <div class="online-dot"></div>
+      </div>
+      <div class="friend-name">${USERS[u].name}</div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  CHAT / MESSAGES
+// ════════════════════════════════════════════
+function initChats() {
+  chatMessages = {
+    sara_m: [
+      { from:'sara_m', text:'Hey! Did you see my new post?', time:'10:30 AM' },
+      { from:currentUser, text:'Yes! It looks amazing 🔥', time:'10:32 AM' },
+      { from:'sara_m', text:'Thank you so much! Working on part 2 soon', time:'10:33 AM' },
+    ],
+    jay_r: [
+      { from:'jay_r', text:'Can you check out my project?', time:'Yesterday' },
+      { from:currentUser, text:'Sure, sending feedback now!', time:'Yesterday' },
+    ],
+    mia_t: [
+      { from:'mia_t', text:'Beautiful day isn\'t it? 🌤️', time:'Monday' },
+    ],
+  };
+  renderChatList();
+}
+
+function renderChatList() {
+  const list = document.getElementById('chat-list');
+  const chatUsers = Object.keys(chatMessages);
+  list.innerHTML = chatUsers.map(u => {
+    const msgs = chatMessages[u];
+    const last = msgs[msgs.length - 1];
+    const unread = u === 'sara_m' ? 2 : u === 'jay_r' ? 1 : 0;
+    return `<div class="chat-item ${activeChatUser===u?'active':''}" onclick="openChat('${u}')">
+      <div class="avatar-wrap">
+        <img class="avatar" src="${AVATARS[u]}" alt="">
+        <div class="online-dot" style="display:${['sara_m','jay_r'].includes(u)?'block':'none'}"></div>
+      </div>
+      <div class="chat-info">
+        <div class="chat-name">${USERS[u].name}</div>
+        <div class="chat-preview">${last ? (last.from===currentUser?'You: ':'')+last.text : ''}</div>
+      </div>
+      <div class="chat-meta">
+        <span class="chat-time">${last ? last.time : ''}</span>
+        ${unread ? `<div class="unread-count">${unread}</div>` : ''}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function openChat(user) {
+  activeChatUser = user;
+  navigate('messages');
+  renderChatList();
+  renderChatWindow();
+  document.getElementById('msg-badge').style.display = 'none';
+}
+
+function renderChatWindow() {
+  const win = document.getElementById('chat-window');
+  if (!activeChatUser) return;
+  const u = USERS[activeChatUser];
+  const msgs = chatMessages[activeChatUser] || [];
+  const msgsHTML = msgs.map(m => `
+    <div class="msg ${m.from===currentUser?'mine':'theirs'}">
+      <div class="msg-bubble">${m.text}</div>
+      <div class="msg-time">${m.time}</div>
+    </div>`).join('');
+
+  win.innerHTML = `
+    <div class="chat-header">
+      <div class="avatar-wrap">
+        <img class="avatar" src="${AVATARS[activeChatUser]}" alt="">
+        <div class="online-dot"></div>
+      </div>
+      <div>
+        <div style="font-weight:600;font-size:0.95rem;">${u.name}</div>
+        <div class="chat-status">● Active now</div>
+      </div>
+      <div style="margin-left:auto;display:flex;gap:8px;">
+        <div class="icon-btn" onclick="showToast('Voice call','📞')">📞</div>
+        <div class="icon-btn" onclick="showToast('Video call','📹')">📹</div>
+      </div>
+    </div>
+    <div class="chat-messages" id="chat-msgs">${msgsHTML}</div>
+    <div class="chat-input-area">
+      <button style="background:none;border:none;color:var(--text3);cursor:pointer;font-size:1.2rem;" onclick="showToast('Attach file','📎')">📎</button>
+      <input class="chat-input" placeholder="Message ${u.name}..."
+        onkeypress="if(event.key==='Enter') sendMessage(this)">
+      <button class="chat-send" onclick="sendMessage(document.querySelector('.chat-input'))">➤</button>
+    </div>`;
+
+  scrollChatToBottom();
+}
+
+function sendMessage(input) {
+  const text = input.value.trim();
+  if (!text || !activeChatUser) return;
+  const msg = { from: currentUser, text, time: formatTime(new Date()) };
+  if (!chatMessages[activeChatUser]) chatMessages[activeChatUser] = [];
+  chatMessages[activeChatUser].push(msg);
+  input.value = '';
+
+  const msgsEl = document.getElementById('chat-msgs');
+  const div = document.createElement('div');
+  div.className = 'msg mine';
+  div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${msg.time}</div>`;
+  msgsEl.appendChild(div);
+  scrollChatToBottom();
+
+  // Simulate reply after delay
+  setTimeout(() => {
+    const replies = [
+      'That\'s awesome! 🙌',
+      'Totally agree with you!',
+      'Haha yes! 😂',
+      'Let\'s catch up soon 📅',
+      'I was just thinking the same thing!',
+      'Great idea! Love it ✨',
+    ];
+    const reply = replies[Math.floor(Math.random() * replies.length)];
+    
+    // Show typing first
+    const typing = document.createElement('div');
+    typing.className = 'msg theirs';
+    typing.id = 'typing-indicator';
+    typing.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+    msgsEl.appendChild(typing);
+    scrollChatToBottom();
+
+    setTimeout(() => {
+      typing.remove();
+      const replyMsg = { from: activeChatUser, text: reply, time: formatTime(new Date()) };
+      chatMessages[activeChatUser].push(replyMsg);
+      const rdiv = document.createElement('div');
+      rdiv.className = 'msg theirs';
+      rdiv.innerHTML = `<div class="msg-bubble">${reply}</div><div class="msg-time">${replyMsg.time}</div>`;
+      msgsEl.appendChild(rdiv);
+      scrollChatToBottom();
+    }, 1500);
+  }, 800 + Math.random() * 1200);
+}
+
+function showTypingIndicator() {
+  if (!activeChatUser) return;
+  const msgsEl = document.getElementById('chat-msgs');
+  if (!msgsEl) return;
+  const typing = document.createElement('div');
+  typing.className = 'msg theirs';
+  typing.id = 'auto-typing';
+  typing.innerHTML = `<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>`;
+  msgsEl.appendChild(typing);
+  scrollChatToBottom();
+  setTimeout(() => { document.getElementById('auto-typing')?.remove(); }, 2000);
+}
+
+function scrollChatToBottom() {
+  const el = document.getElementById('chat-msgs');
+  if (el) el.scrollTop = el.scrollHeight;
+}
+
+function closeMessages() {
+  document.getElementById('messages-overlay').style.display = 'none';
+  navigate('feed');
+}
+
+// ════════════════════════════════════════════
+//  FRIENDS & SUGGESTIONS
+// ════════════════════════════════════════════
+function initFriendRequests() {
+  const reqs = [
+    { user:'leo_b',  mutual:4 },
+    { user:'nina_w', mutual:7 },
+    { user:'mia_t',  mutual:2 },
+  ];
+
+  const el = document.getElementById('friend-requests');
+  el.innerHTML = reqs.map(r => {
+    const u = USERS[r.user];
+    const av = AVATARS[r.user];
+    return `<div class="friend-req" id="req-${r.user}">
+      <img class="avatar" src="${av}" alt="">
+      <div class="friend-req-info">
+        <div class="friend-req-name">${u.name}</div>
+        <div class="friend-req-mutual">${r.mutual} mutual friends</div>
+      </div>
+      <div class="friend-req-actions">
+        <button class="btn-accept" onclick="acceptFriend('${r.user}')">Accept</button>
+        <button class="btn-decline" onclick="declineFriend('${r.user}')">Decline</button>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function acceptFriend(user) {
+  document.getElementById('req-' + user)?.remove();
+  showToast(`You and ${USERS[user].name} are now friends!`, '🤝');
+  addNotification({ type:'friend', user, text:`You accepted ${USERS[user].name}'s request`, time:'just now', unread:false });
+  const badge = document.getElementById('friend-badge');
+  const count = parseInt(badge.textContent) - 1;
+  badge.textContent = count;
+  if (count <= 0) badge.style.display = 'none';
+}
+
+function declineFriend(user) {
+  document.getElementById('req-' + user)?.remove();
+  showToast(`Declined ${USERS[user].name}'s request`, '✕');
+}
+
+function initSuggestions() {
+  const suggUsers = ['leo_b','nina_w','mia_t','sara_m'];
+  const grid = document.getElementById('suggestions-grid');
+  grid.innerHTML = suggUsers.map(u => {
+    const usr = USERS[u];
+    const av = AVATARS[u];
+    return `<div class="friend-req" id="sugg-${u}">
+      <img class="avatar" src="${av}" alt="">
+      <div class="friend-req-info">
+        <div class="friend-req-name">${usr.name}</div>
+        <div class="friend-req-mutual">${usr.handle} · ${formatNum(usr.followers)} followers</div>
+      </div>
+      <button class="btn-follow" id="follow-${u}" onclick="follow('${u}')">Follow</button>
+    </div>`;
+  }).join('');
+}
+
+function follow(user) {
+  const btn = document.getElementById('follow-' + user);
+  const isFollowing = btn.classList.contains('following');
+  btn.classList.toggle('following', !isFollowing);
+  btn.textContent = isFollowing ? 'Follow' : 'Following ✓';
+  showToast(isFollowing ? `Unfollowed ${USERS[user].name}` : `Following ${USERS[user].name}!`, isFollowing ? '👋' : '✅');
+}
+
+// ════════════════════════════════════════════
+//  TRENDING
+// ════════════════════════════════════════════
+function initTrending() {
+  const trends = [
+    { tag:'#DesignSystems', count:'12.4K posts' },
+    { tag:'#BuildInPublic', count:'8.1K posts' },
+    { tag:'#TechLife',      count:'6.7K posts' },
+    { tag:'#Photography',   count:'23.2K posts' },
+    { tag:'#Startups',      count:'5.9K posts' },
+  ];
+
+  document.getElementById('trending-list').innerHTML = trends.map(t => `
+    <div class="trend-item" onclick="searchTag('${t.tag}')">
+      <div class="trend-tag">${t.tag}</div>
+      <div class="trend-count">${t.count}</div>
+    </div>`).join('');
+}
+
+function initSuggestions() {
+  const suggUsers = ['sara_m','jay_r','mia_t'].filter(u => u !== currentUser);
+  document.getElementById('suggest-list').innerHTML = suggUsers.slice(0,3).map(u => {
+    const usr = USERS[u];
+    return `<div class="suggest-item">
+      <img class="avatar avatar-sm" src="${AVATARS[u]}" alt="">
+      <div class="suggest-info">
+        <div class="suggest-name">${usr.name}</div>
+        <div class="suggest-mutual">3 mutual friends</div>
+      </div>
+      <button class="btn-follow" id="rf-${u}" onclick="follow('${u}')">Follow</button>
+    </div>`;
+  }).join('');
+
+  // Re-init suggestions grid on friends page  
+  const suggUsers2 = ['leo_b','nina_w','mia_t','sara_m'];
+  const grid = document.getElementById('suggestions-grid');
+  if (grid) {
+    grid.innerHTML = suggUsers2.map(u => {
+      const usr = USERS[u];
+      return `<div class="friend-req">
+        <img class="avatar" src="${AVATARS[u]}" alt="">
+        <div class="friend-req-info">
+          <div class="friend-req-name">${usr.name}</div>
+          <div class="friend-req-mutual">${usr.handle} · ${formatNum(usr.followers)} followers</div>
+        </div>
+        <button class="btn-follow" id="follow-${u}" onclick="follow('${u}')">Follow</button>
+      </div>`;
+    }).join('');
+  }
+}
+
+function searchTag(tag) {
+  showToast(`Searching ${tag}`, '🔍');
+  navigate('explore');
+}
+
+// ════════════════════════════════════════════
+//  EXPLORE
+// ════════════════════════════════════════════
+function renderExplorePosts() {
+  const el = document.getElementById('explore-content');
+  const explorePosts = [...posts].sort((a,b) => b.likes - a.likes);
+  el.innerHTML = explorePosts.map((p, i) => buildPostHTML(p, i)).join('');
+}
+
+// ════════════════════════════════════════════
+//  PROFILE
+// ════════════════════════════════════════════
+function renderProfilePosts() {
+  const el = document.getElementById('profile-posts');
+  const myPosts = posts.filter(p => p.user === currentUser);
+  if (myPosts.length === 0) {
+    el.innerHTML = `<div style="text-align:center;padding:60px 20px;color:var(--text3);">
+      <div style="font-size:3rem;margin-bottom:12px;">📝</div>
+      <p>No posts yet. Share something!</p>
+    </div>`;
+  } else {
+    el.innerHTML = myPosts.map((p, i) => buildPostHTML(p, i)).join('');
+  }
+}
+
+// ════════════════════════════════════════════
+//  SETTINGS
+// ════════════════════════════════════════════
+function initSettings() {
+  const settings = [
+    { group:'Privacy', items:[
+      { label:'Who can see my posts', value:'Public', options:['Public','Friends','Only Me'] },
+      { label:'Who can send me friend requests', value:'Everyone', options:['Everyone','Friends of Friends','No One'] },
+      { label:'Show online status', value:'On', options:['On','Off'] },
+    ]},
+    { group:'Notifications', items:[
+      { label:'Likes & Reactions', value:'On', options:['On','Off'] },
+      { label:'Comments', value:'On', options:['On','Off'] },
+      { label:'New followers', value:'On', options:['On','Off'] },
+      { label:'Messages', value:'On', options:['On','Off'] },
+    ]},
+    { group:'Account', items:[
+      { label:'Two-factor authentication', value:'Off', options:['On','Off'] },
+      { label:'Active Sessions', value:'1 device', options:[] },
+    ]},
+  ];
+
+  const el = document.getElementById('settings-content');
+  el.innerHTML = settings.map(g => `
+    <div style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);margin-bottom:20px;overflow:hidden;">
+      <div style="padding:16px 20px;border-bottom:1px solid var(--border);font-family:Syne,sans-serif;font-weight:700;font-size:0.95rem;">${g.group}</div>
+      ${g.items.map(item => `
+        <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid var(--border);">
+          <span style="font-size:0.9rem;">${item.label}</span>
+          ${item.options.length ? `
+            <select onchange="showToast('Setting saved!','✅')" style="background:var(--surface2);border:1px solid var(--border);border-radius:8px;padding:6px 10px;color:var(--text);font-family:DM Sans,sans-serif;font-size:0.82rem;outline:none;cursor:pointer;">
+              ${item.options.map(o => `<option ${o===item.value?'selected':''}>${o}</option>`).join('')}
+            </select>` :
+            `<span style="font-size:0.85rem;color:var(--text2);">${item.value}</span>`
+          }
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+//  LIVE FEED TICKER
+// ════════════════════════════════════════════
+const liveEvents = [
+  '❤️ Sara M liked Jay\'s photo',
+  '🤝 Leo B sent a friend request',
+  '💬 Mia T commented on Nina\'s post',
+  '✨ Nina W posted a new artwork',
+  '🔁 Jay R shared a trending post',
+  '📸 Mia T uploaded 3 new photos',
+  '🎉 Leo B hit 2000 followers!',
+];
+
+let liveIdx = 0;
+
+function startLiveFeed() {
+  const el = document.getElementById('live-feed');
+  function tick() {
+    const event = liveEvents[liveIdx % liveEvents.length];
+    liveIdx++;
+    const div = document.createElement('div');
+    div.textContent = event;
+    div.style.opacity = '0';
+    div.style.transition = 'opacity 0.3s';
+    el.prepend(div);
+    requestAnimationFrame(() => { div.style.opacity = '1'; });
+    if (el.children.length > 5) el.lastChild.remove();
+  }
+  tick();
+  setInterval(tick, 4000);
+}
+
+// ════════════════════════════════════════════
+//  NAVIGATION
+// ════════════════════════════════════════════
+const PAGE_TITLES = { feed:'Home Feed', explore:'Explore', friends:'Friends', messages:'Messages', profile:'Profile', settings:'Settings & Privacy' };
+
+function navigate(page) {
+  // Hide all pages
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+
+  // Handle messages separately
+  if (page === 'messages') {
+    document.getElementById('messages-overlay').style.display = 'flex';
+    renderChatList();
+    if (activeChatUser) renderChatWindow();
+  } else {
+    document.getElementById('messages-overlay').style.display = 'none';
+    const pageEl = document.getElementById('page-' + page);
+    if (pageEl) pageEl.classList.add('active');
+  }
+
+  const navEl = document.getElementById('nav-' + page);
+  if (navEl) navEl.classList.add('active');
+
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+}
+
+// ════════════════════════════════════════════
+//  SEARCH
+// ════════════════════════════════════════════
+function handleSearch(query) {
+  if (query.length < 2) return;
+  const results = Object.entries(USERS).filter(([k,u]) =>
+    u.name.toLowerCase().includes(query.toLowerCase()) ||
+    u.handle.toLowerCase().includes(query.toLowerCase())
+  );
+  if (results.length) showToast(`Found: ${results.map(([k,u])=>u.name).join(', ')}`, '🔍');
+}
+
+// ════════════════════════════════════════════
+//  UTILS
+// ════════════════════════════════════════════
+function showToast(message, icon = 'ℹ️') {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.innerHTML = `<span class="toast-icon">${icon}</span><span class="toast-text">${message}</span>`;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 3000);
+}
+
+function formatNum(n) {
+  if (n >= 1000) return (n/1000).toFixed(1) + 'K';
+  return n.toString();
+}
+
+function formatTime(d) {
+  return d.toLocaleTimeString([], { hour:'2-digit', minute:'2-digit' });
+}
+
+function getRelativeTime(minutesAgo) {
+  if (minutesAgo < 1) return 'just now';
+  if (minutesAgo < 60) return minutesAgo + 'm ago';
+  if (minutesAgo < 1440) return Math.floor(minutesAgo/60) + 'h ago';
+  return Math.floor(minutesAgo/1440) + 'd ago';
+}
+
+function autoResize(el) {
+  el.style.minHeight = '50px';
+  el.style.minHeight = el.scrollHeight + 'px';
+}
+</script>
+</body>
+</html>
